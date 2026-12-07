@@ -1,0 +1,60 @@
+# kube-prometheus-stack values - 5s scrape for cadvisor and the eBPF exporters.
+# Retention and storage: values/prometheus-storage.yaml (30 days on the slow disk, LOG-088).
+grafana:
+  enabled: true                  # re-enabled (reverses LOG-024); pinned to v11 to avoid the v12 apiserver crashloop
+  image:
+    tag: "11.3.0"
+  service:
+    type: ClusterIP              # LOG-095: the console proxies Grafana at /grafana/ (TLS and the login); no NodePort
+  sidecar:
+    datasources:
+      label: grafana_datasource_skn   # load ONLY this stack's datasources; ignores loki-stack's default-Loki configmap (the two-defaults crashloop). Provision Loki here as non-default when we wire the logs panel.
+  grafana.ini:
+    server:                      # LOG-062: the HTTPS console proxies Grafana at /grafana/ (no mixed content)
+      root_url: "%(protocol)s://%(domain)s:%(http_port)s/grafana/"
+      serve_from_sub_path: true
+    security:
+      allow_embedding: true      # let the dashboard page iframe Grafana panels (d-solo)
+    users:
+      default_timezone: Asia/Kolkata
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer           # no login for the demo; the Prometheus datasource is auto-provisioned by the stack
+alertmanager: { enabled: true }
+prometheus:
+  service:
+    type: ClusterIP             # LOG-095: box scripts use the ClusterIP; no unauthenticated NodePort
+  prometheusSpec:
+    retention: 12h              # overridden by values/prometheus-storage.yaml (30d)
+    scrapeInterval: 15s
+    additionalScrapeConfigs:
+      - job_name: cadvisor-fast
+        scrape_interval: 5s
+        scheme: https
+        tls_config: { insecure_skip_verify: true }
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs: [{ role: node }]
+        metrics_path: /metrics/cadvisor
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_node_name]
+            target_label: node
+      - job_name: ebpf-exporters       # scrape any pod annotated prometheus.io/scrape=true (Caretta)
+        scrape_interval: 5s
+        kubernetes_sd_configs: [{ role: pod }]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: 'true'
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: '(.+)'
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port, __meta_kubernetes_pod_ip]
+            action: replace
+            regex: '(\d+);(.+)'
+            replacement: '$2:$1'
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod

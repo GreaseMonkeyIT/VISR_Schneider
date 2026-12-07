@@ -1,0 +1,82 @@
+# VISR repository: what stays local (LOG-039, LOG-057)
+
+# --- machine-local config / sync infrastructure ---
+.claude/
+.obsidian/
+.stfolder/
+.stversions/
+*.sync-conflict-*
+
+# --- node / next.js (dashboard) — rebuilt from source, never committed ---
+node_modules/
+.next/
+out/
+npm-debug.log*
+*.tsbuildinfo
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.venv/
+venv/
+
+# --- OS noise ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- local scratch artifacts ---
+output.txt
+soak/runs/
+
+# --- machine-local Syncthing rules ---
+.stignore
+
+# --- local-only material, not code: decks, rules, video frames, study notes ---
+Design_PPT/
+New_Rules_PPT/
+RULES/
+frames/
+design_frames/
+LabVIEW_CLAD/
+video/takes/
+video/.cache/
+video/.browser/
+# the title card of the demo video (2026-09-30), a local video asset
+splash.html
+# field research with presentation notes about the jury (2026-09-17). The repo is PUBLIC.
+FIELD_RESEARCH.md
+# session handoff: same category. It carries jury odds and competitor notes (LOG-072).
+# Delete this line to publish it.
+HANDOFF.md
+
+# --- local data files (LOG-076). The repo is PUBLIC. No data file from outside the project enters
+#     git, and no tracked file describes one. The plant plane runs on the physics sim only.
+#     The leading slash keeps the /data/ rule at the repo root. A code folder named data/ stays tracked.
+#     The *.xlsx rule is a second guard for a spreadsheet outside /data/.
+/data/
+industry_data/
+*.ttrecx
+*.xlsx
+
+# --- college lab material, not ours to publish (LOG-064) ---
+mechatronics_lab_manual.pdf
+
+# NOTE: dashboard/app/fonts/IndustryTest-*.otf are Fontfabric TRIAL weights. They are
+# COMMITTED so a fresh clone can build the dashboard image (next/font/local needs the
+# files). They were committed for a private repo. The repo is public now (audit X-6), so
+# the trial files are public too. Swap to licensed files, then uncomment the line below
+# (LOG-014). The operator decides when.
+# dashboard/app/fonts/*.otf
+# vendor datasheets and standards notes: copyrighted, kept local (the model docs cite the URLs)
+/references/
+# concept-run outputs (plots, models): regenerate with twin/experiments/*.py
+/twin/experiments/out/
+eval/results/
+plant/verify_results/
+/eval/cache/
+
+# floor prototype replays: regenerate with plant/floor/replay.py
+/dashboard/public/floor/
