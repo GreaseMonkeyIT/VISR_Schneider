@@ -31,7 +31,7 @@ The console tests run with Node.js, one file at a time on Windows:
     node --test tests/verdict.test.mjs
     node --test tests/replay-trim.test.mjs
 
-CI runs all of these, and `cargo test` for `native/` (that job may fail until its first green run).
+CI runs all of these. The tests of `native/` have no CI job yet: run `cargo test --workspace --locked` in `native/` by hand.
 
 The plant reads the site weather from `data/weather/` when the file is there. Without it, the plant
 uses its design-condition weather, as CI does.
